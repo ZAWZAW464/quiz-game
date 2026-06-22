@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ဗဟုသုတဂိမ်း (၁၀၀ မေးခွန်း)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Padauk', 'Noto Sans Myanmar', 'Myanmar Text', system-ui, sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            min-height: 100vh;
+            background-image: url('https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=500&h=800&fit=crop&crop=center');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 12px;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.35);
+            z-index: 0;
+        }
+        
+        .game-container {
+            max-width: 500px;
+            width: 100%;
+            background: rgba(255, 252, 247, 0.92);
+            border-radius: 48px 48px 32px 32px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3), 0 6px 12px rgba(0,0,0,0.15);
+            padding: 24px 20px 20px;
+            border: 2px solid rgba(217, 200, 178, 0.6);
+            position: relative;
+            z-index: 1;
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+        
+        .music-control {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 10px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn-music {
+            background: rgba(180, 139, 106, 0.85);
+            box-shadow: 0 4px 0 #8a6b4a;
+            border-color: rgba(167, 130, 100, 0.8);
+            color: #fff;
+            padding: 10px 24px;
+            border-radius: 60px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: 0.06s linear;
+            touch-action: manipulation;
+            border: 1px solid rgba(167, 130, 100, 0.7);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-music:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #8a6b4a;
+        }
+        .btn-music.playing {
+            background: rgba(200, 80, 80, 0.85);
+            box-shadow: 0 4px 0 #8a3a3a;
+            border-color: rgba(180, 70, 70, 0.8);
+        }
+        .song-status {
+            font-size: 0.8rem;
+            color: #5a4a3a;
+            text-align: center;
+            background: rgba(255,255,255,0.6);
+            padding: 4px 14px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+        
+        h1 {
+            text-align: center;
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: #4d3e2f;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            text-shadow: 0 1px 2px rgba(255,255,255,0.5);
+        }
+        h1 span {
+            background: rgba(180, 139, 106, 0.9);
+            color: #fefcf7;
+            font-size: 0.9rem;
+            padding: 4px 14px;
+            border-radius: 60px;
+            font-weight: 500;
+        }
+        .question-box {
+            background: rgba(244, 237, 230, 0.85);
+            padding: 28px 18px;
+            border-radius: 40px;
+            margin: 16px 0 20px;
+            box-shadow: inset 0 4px 8px rgba(0,0,0,0.04), 0 6px 12px rgba(0,0,0,0.05);
+            border: 1px solid rgba(223, 209, 194, 0.7);
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            backdrop-filter: blur(4px);
+        }
+        .question-text {
+            font-size: 1.4rem;
+            font-weight: 500;
+            color: #2d241c;
+            line-height: 1.6;
+            word-break: break-word;
+        }
+        .button-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin: 20px 0 18px;
+        }
+        .btn-row {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+        }
+        .btn {
+            flex: 1;
+            padding: 16px 8px;
+            border: none;
+            border-radius: 60px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            background: rgba(232, 221, 208, 0.9);
+            color: #2d241c;
+            box-shadow: 0 6px 0 #b8a490, 0 8px 16px rgba(0,0,0,0.1);
+            transition: all 0.06s linear;
+            cursor: pointer;
+            text-align: center;
+            line-height: 1.2;
+            touch-action: manipulation;
+            border: 1px solid rgba(205, 188, 171, 0.7);
+        }
+        .btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 2px 0 #b8a490;
+        }
+        .btn-correct {
+            background: rgba(155, 196, 154, 0.9);
+            box-shadow: 0 6px 0 #5f8b5e;
+            border-color: rgba(111, 154, 110, 0.8);
+            color: #1e3a1e;
+        }
+        .btn-wrong {
+            background: rgba(230, 168, 168, 0.9);
+            box-shadow: 0 6px 0 #b16f6f;
+            border-color: rgba(196, 122, 122, 0.8);
+            color: #4d2626;
+        }
+        .btn-next {
+            background: rgba(184, 204, 224, 0.9);
+            box-shadow: 0 6px 0 #7f99b3;
+            border-color: rgba(138, 165, 194, 0.8);
+            color: #1f3347;
+            flex: 0.7;
+        }
+        .btn-show {
+            background: rgba(228, 212, 176, 0.9);
+            box-shadow: 0 6px 0 #b8a06e;
+            border-color: rgba(201, 178, 130, 0.8);
+            color: #3f321f;
+            flex: 1.2;
+            font-size: 0.95rem;
+        }
+        .feedback-area {
+            background: rgba(249, 243, 236, 0.9);
+            border-radius: 40px;
+            padding: 16px 16px;
+            margin: 12px 0 16px;
+            border-left: 6px solid #b48b6a;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #2d241c;
+            border: 1px solid rgba(217, 200, 178, 0.7);
+            backdrop-filter: blur(4px);
+            line-height: 1.5;
+        }
+        .score-board {
+            background: rgba(230, 215, 198, 0.9);
+            padding: 14px 12px;
+            border-radius: 60px;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 8px 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2d241c;
+            border: 1px solid rgba(205, 184, 164, 0.7);
+            margin-top: 10px;
+        }
+        .score-item {
+            background: rgba(252, 248, 242, 0.9);
+            padding: 6px 18px;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid rgba(214, 195, 176, 0.7);
+        }
+        .score-item span {
+            font-weight: 700;
+            min-width: 24px;
+            text-align: center;
+        }
+        .reset-area {
+            display: flex;
+            justify-content: center;
+            margin-top: 14px;
+            gap: 12px;
+        }
+        .btn-reset {
+            background: rgba(192, 176, 160, 0.9);
+            box-shadow: 0 5px 0 #8a7b6b;
+            border-color: rgba(167, 151, 135, 0.8);
+            color: #1f1a15;
+            padding: 12px 20px;
+            border-radius: 60px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: 0.06s linear;
+            touch-action: manipulation;
+            border: 1px solid rgba(179, 161, 143, 0.7);
+            flex: 1;
+        }
+        .btn-reset:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #8a7b6b;
+        }
+        @media (max-width: 480px) {
+            .game-container { padding: 16px 12px; }
+            .question-text { font-size: 1.2rem; }
+            .btn { font-size: 1rem; padding: 14px 6px; }
+            .score-board { font-size: 0.9rem; }
+            .feedback-area { font-size: 1rem; min-height: 60px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container" id="app">
+        <!-- Music Control -->
+        <div class="music-control">
+            <button class="btn-music" id="btnMusic">🎵 သီချင်းဖွင့်</button>
+            <span class="song-status" id="songStatus">⏸️ ရပ်နေသည်</span>
+        </div>
+
+        <h1>
+            🧠 ဗဟုသုတ
+            <span>ဂိမ်း</span>
+        </h1>
+
+        <div class="question-box">
+            <div class="question-text" id="questionDisplay">Loading...</div>
+        </div>
+
+        <div class="button-grid">
+            <div class="btn-row">
+                <button class="btn btn-wrong" id="wrongBtn">❌ မှားပါတယ်</button>
+                <button class="btn btn-correct" id="correctBtn">✅ မှန်ပါတယ်</button>
+            </div>
+            <div class="btn-row">
+                <button class="btn btn-show" id="showAnswerBtn">📖 အဖြေမှန်ပြပါ</button>
+                <button class="btn btn-next" id="nextBtn">➡️ နောက်တစ်ခု</button>
+            </div>
+        </div>
+
+        <div class="feedback-area" id="feedbackDisplay">
+            👋 ခလုတ်နှိပ်ပါ။
+        </div>
+
+        <div class="score-board" id="scoreBoard">
+            <div class="score-item">✅ မှန်: <span id="correctCount">0</span></div>
+            <div class="score-item">❌ မှား: <span id="wrongCount">0</span></div>
+            <div class="score-item">⭐ စုစုပေါင်း: <span id="totalScore">0</span></div>
+        </div>
+
+        <div class="reset-area">
+            <button class="btn-reset" id="resetBtn">🔄 ပြန်စမည်</button>
+        </div>
+    </div>
+
+    <!-- 🎵 "Count On Me" - Bruno Mars (Background Music) -->
+    <audio id="bgAudio" loop preload="none">
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        (function() {
+            // ---------- 100 Questions ----------
+            const QUESTION_TEXTS = [
+                "ကမ္ဘာပေါ်တွင် အမြင့်ဆုံးတောင်သည် Mount Everest ဖြစ်သည်။",
+                "Blue Whale သည် ကမ္ဘာပေါ်တွင် အကြီးဆုံးတိရစ္ဆာန်ဖြစ်သည်။",
+                "Antarctica သည် ကမ္ဘာပေါ်တွင် အကြီးဆုံးသဲကန္တာရဖြစ်သည်။",
+                "Venus သည် နေနှင့် အနီးဆုံးဂြိုဟ်ဖြစ်သည်။",
+                "Octopus တွင် နှလုံး ၃ လုံးရှိသည်။",
+                "Honey သည် အမြဲတမ်း ၁၀ နှစ်အတွင်း ပျက်စီးသွားသည်။",
+                "လူ့ခန္ဓာကိုယ်တွင် အရိုး 206 ချောင်းရှိသည်။",
+                "Saturn သည် Solar System တွင် အကြီးဆုံးဂြိုဟ်ဖြစ်သည်။",
+                "Lake Baikal သည် ကမ္ဘာ့အနက်ဆုံး ရေချိုအိုင်ဖြစ်သည်။",
+                "Mars ကို အပြာရောင်ဂြိုဟ်ဟု ခေါ်သည်။",
+                "Great Pyramid of Giza သည် ရှေးကမ္ဘာ့အံ့ဖွယ် ၇ ခုအနက် ယနေ့တိုင် ကျန်ရှိနေသည့် တစ်ခုဖြစ်သည်။",
+                "Bamboo သည် ကြီးထွားနှုန်း အမြန်ဆုံးအပင်များထဲမှ တစ်မျိုးဖြစ်သည်။",
+                "Mercury သည် Solar System တွင် အကြီးဆုံးဂြိုဟ်ဖြစ်သည်။",
+                "World War II သည် 1939 မှ 1945 အထိ ဖြစ်ပွားခဲ့သည်။",
+                "Great Wall of China ကို လပေါ်မှ မျက်စိဗလာဖြင့် မြင်နိုင်သည်။",
+                "Vatican City သည် ကမ္ဘာ့အသေးဆုံးနိုင်ငံဖြစ်သည်။",
+                "Koala များသည် တစ်နေ့လျှင် ၂၀ နာရီခန့် အိပ်နိုင်သည်။",
+                "လသည် ကမ္ဘာထက် ပိုကြီးသည်။",
+                "Nile River သည် ကမ္ဘာ့အရှည်ဆုံးမြစ်များထဲမှ တစ်စင်းဖြစ်သည်။",
+                "Cheetah သည် ကမ္ဘာပေါ်တွင် အမြန်ဆုံးပျံနိုင်သော ငှက်ဖြစ်သည်။",
+                "သက်တံသည် အလင်းကွဲခြင်းကြောင့် ဖြစ်ပေါ်သည်။",
+                "Jupiter သည် Solar System တွင် အကြီးဆုံးဂြိုဟ်ဖြစ်သည်။",
+                "Penguin များသည် အန္တာတိကတိုက်တွင်သာ နေထိုင်ကြသည်။",
+                "Earth သည် သက်ရှိများရှိကြောင်း အတည်ပြုထားသော တစ်ခုတည်းသောဂြိုဟ်ဖြစ်သည်။",
+                "အလင်းသည် အသံထက် နှေးသည်။",
+                "Australia သည် နိုင်ငံတစ်နိုင်ငံလည်းဖြစ်ပြီး တိုက်ကြီးတစ်ခုလည်း ဖြစ်သည်။",
+                "လပေါ်တွင် လေထုရှိသောကြောင့် လူများသည် အောက်ဆီဂျင်မပါဘဲ အသက်ရှူနိုင်သည်။",
+                "Flamingo ငှက်၏ ပန်းရောင်သည် စားသုံးသော အစာမှ ရရှိသော ရောင်ခြယ်ပစ္စည်းကြောင့် ဖြစ်သည်။",
+                "Russia သည် ကမ္ဘာ့လူဦးရေအများဆုံးနိုင်ငံဖြစ်သည်။",
+                "သမုဒ္ဒရာရေ၏ အများစုမှာ ဆားရေဖြစ်သည်။",
+                "World Wide Web (WWW) ကို Tim Berners-Lee က ဖန်တီးခဲ့သည်။",
+                "Lightning သည် နေ၏မျက်နှာပြင်ထက် မပူပါ။",
+                "Dolphin များသည် ဉာဏ်ရည်မြင့်သော ရေနေသတ္တဝါများဖြစ်သည်။",
+                "Ozone Layer သည် ကမ္ဘာကို အေးမြစေရန် မိုးရွာစေသော အလွှာဖြစ်သည်။",
+                "United Nations (UN) ကို 1945 ခုနှစ်တွင် တည်ထောင်ခဲ့သည်။",
+                "Bamboo သည် သစ်ပင်အမျိုးအစားဖြစ်သည်။",
+                "Mars ကို အနီရောင်ဂြိုဟ်ဟု ခေါ်သည်။",
+                "Starfish များတွင် ဦးနှောက်ရှိသည်။",
+                "Solar System တွင် Jupiter သည် အကြီးဆုံးဂြိုဟ်ဖြစ်သည်။",
+                "Antarctica သည် ကမ္ဘာ့လူဦးရေအများဆုံးတိုက်ဖြစ်သည်။",
+                "Honey သည် နှစ်ပေါင်းများစွာ သိမ်းထားနိုင်သော အစားအစာဖြစ်သည်။",
+                "Koala သည် ဝက်ဝံအမျိုးအစားဖြစ်သည်။",
+                "Great Barrier Reef သည် ကမ္ဘာ့အကြီးဆုံး သန္တာကျောက်တန်းဖြစ်သည်။",
+                "Mercury သည် နေနှင့် အဝေးဆုံးဂြိုဟ်ဖြစ်သည်။",
+                "လူ့ဦးနှောက်သည် အိပ်နေစဉ်တွင်လည်း အလုပ်လုပ်နေသည်။",
+                "Penguin များသည် ကောင်းကင်တွင် ပျံသန်းနိုင်သည်။",
+                "Earth သည် မိမိဝင်ရိုးပေါ်တွင် လည်ပတ်ခြင်းကြောင့် နေ့နှင့်ည ဖြစ်ပေါ်သည်။",
+                "Eiffel Tower သည် အီတလီနိုင်ငံတွင် တည်ရှိသည်။",
+                "Lake Baikal သည် ကမ္ဘာ့အနက်ဆုံး ရေချိုအိုင်ဖြစ်သည်။",
+                "World War I သည် 1939 ခုနှစ်တွင် စတင်ခဲ့သည်။",
+                "ဖေဖော်ဝါရီ ၂၉ ရက်သည် နှစ်တိုင်း ရှိသည်။",
+                "ကမ္ဘာပေါ်တွင် အကြီးဆုံးသမုဒ္ဒရာမှာ Pacific Ocean ဖြစ်သည်။",
+                "လူ့ခန္ဓာကိုယ်တွင် အရိုး 300 ချောင်းရှိသည်။",
+                "World War II သည် 1939 မှ 1945 အထိ ဖြစ်ပွားခဲ့သည်။",
+                "Penguin များသည် အာဖရိကတိုက်တွင် လုံးဝမတွေ့ရပါ။",
+                "Venus သည် Solar System တွင် အပူဆုံးဂြိုဟ်ဖြစ်သည်။",
+                "အလင်းသည် အသံထက် နှေးသည်။",
+                "Great Pyramid of Giza သည် ယနေ့တိုင် ကျန်ရှိနေသော ရှေးကမ္ဘာ့အံ့ဖွယ်တစ်ခုဖြစ်သည်။",
+                "Bamboo သည် တစ်နေ့အတွင်း လျင်မြန်စွာ ကြီးထွားနိုင်သော အပင်များထဲမှ တစ်မျိုးဖြစ်သည်။",
+                "Mars ကို အပြာရောင်ဂြိုဟ်ဟု ခေါ်သည်။",
+                "Octopus တွင် နှလုံး ၃ လုံးရှိသည်။",
+                "Vatican City သည် ကမ္ဘာ့အကြီးဆုံးနိုင်ငံဖြစ်သည်။",
+                "လသည် ကမ္ဘာ၏ သဘာဝဂြိုဟ်တုဖြစ်သည်။",
+                "Saturn တွင် အဝိုင်းများ မရှိပါ။",
+                "Russia သည် ဧရိယာအကြီးဆုံးနိုင်ငံဖြစ်သည်။",
+                "Blue Whale သည် ကမ္ဘာပေါ်တွင် အကြီးဆုံးငါးဖြစ်သည်။",
+                "Ozone Layer သည် အန္တရာယ်ရှိသော UV ရောင်ခြည်များကို ကာကွယ်ပေးသည်။",
+                "သက်တံသည် ညအချိန်တွင်သာ ဖြစ်ပေါ်နိုင်သည်။",
+                "Earth သည် နေကို တစ်ပတ်ပတ်ရန် 365 ရက်ခန့် ကြာသည်။",
+                "Koala သည် ဝါးကိုသာ အဓိကစားသုံးသည်။",
+                "Lake Baikal သည် ကမ္ဘာ့အနက်ဆုံး ရေချိုအိုင်ဖြစ်သည်။",
+                "Mercury သည် နေနှင့် အဝေးဆုံးဂြိုဟ်ဖြစ်သည်။",
+                "United Nations ကို 1945 ခုနှစ်တွင် တည်ထောင်ခဲ့သည်။",
+                "Honey သည် သိမ်းဆည်းထားပါက အလွန်ကြာရှည်ခံနိုင်သည်။",
+                "Great Wall of China ကို လပေါ်မှ မျက်စိဗလာဖြင့် အလွယ်တကူ မြင်နိုင်သည်။",
+                "Cheetah သည် မြေပြင်ပေါ်တွင် အမြန်ဆုံးပြေးနိုင်သော တိရစ္ဆာန်ဖြစ်သည်။",
+                "လျှပ်စီးသည် အလင်းထက် ပိုမြန်သည်။",
+                "Australia သည် နိုင်ငံတစ်နိုင်ငံလည်းဖြစ်ပြီး တိုက်ကြီးတစ်ခုလည်း ဖြစ်သည်။",
+                "Mars တွင် အရည်ပျော်ရွှေများ စီးဆင်းနေသည်။",
+                "လူ့နှလုံးသည် တစ်နေ့လျှင် ပျမ်းမျှ အကြိမ် 100,000 ခန့် ခုန်သည်။",
+                "Eiffel Tower သည် ဂျာမနီနိုင်ငံတွင် တည်ရှိသည်။",
+                "Jupiter သည် Solar System တွင် အကြီးဆုံးဂြိုဟ်ဖြစ်သည်။",
+                "Sloth သည် ကမ္ဘာပေါ်တွင် အမြန်ဆုံးပြေးနိုင်သော နို့တိုက်သတ္တဝါဖြစ်သည်။",
+                "Antarctica သည် ကမ္ဘာပေါ်တွင် အအေးဆုံးတိုက်ဖြစ်သည်။",
+                "Nile River သည် ကမ္ဘာ့အရှည်ဆုံးမြစ်များထဲမှ တစ်စင်းဖြစ်သည်။",
+                "ပင့်ကူအားလုံးတွင် ခြေထောက် ၆ ချောင်းရှိသည်။",
+                "World Wide Web (WWW) ကို Tim Berners-Lee က ဖန်တီးခဲ့သည်။",
+                "Saturn သည် နေနှင့် အနီးဆုံးဂြိုဟ်ဖြစ်သည်။",
+                "ကမ္ဘာ့ရေ၏ အများစုမှာ ဆားရေဖြစ်သည်။",
+                "လူသားသည် 1989 ခုနှစ်တွင် ပထမဆုံး လပေါ်သို့ ဆင်းသက်ခဲ့သည်။",
+                "Flamingo ငှက်၏ ပန်းရောင်သည် အစားအစာမှ ရရှိသော ရောင်ခြယ်ပစ္စည်းကြောင့် ဖြစ်သည်။",
+                "Blue Whale သည် ဒိုင်နိုဆောထက် သေးငယ်သည်။",
+                "Ozone Layer သည် နေမှလာသော UV ရောင်ခြည်များကို စုပ်ယူပေးသည်။",
+                "Mercury သည် Solar System တွင် အပူဆုံးဂြိုဟ်ဖြစ်သည်။",
+                "DNA သည် မျိုးဗီဇအချက်အလက်များကို သယ်ဆောင်ပေးသည်။",
+                "Penguin များသည် အမြင့်ပေ ၁,၀၀၀ ကျော်အထိ ပျံသန်းနိုင်သည်။",
+                "Earth သည် မိမိဝင်ရိုးပေါ်တွင် လည်ပတ်ခြင်းကြောင့် နေ့နှင့်ည ဖြစ်ပေါ်သည်။",
+                "Sahara သည် ကမ္ဘာပေါ်တွင် အကြီးဆုံး ပူပြင်းသဲကန္တာရဖြစ်သည်။",
+                "Octopus တွင် အရိုးကျောရိုးရှိသည်။",
+                "Vatican City သည် ကမ္ဘာ့အသေးဆုံးနိုင်ငံဖြစ်သည်။"
+            ];
+
+            const ANSWERS = [
+                true,true,true,false,true,false,true,false,true,false,
+                true,true,false,true,false,true,true,false,true,false,
+                true,true,false,true,false,true,false,true,false,true,
+                true,true,true,false,true,false,true,false,true,false,
+                true,false,true,false,true,false,true,false,true,false,
+                false,true,false,true,false,true,false,true,true,false,
+                true,false,true,false,true,false,true,false,true,false,
+                true,false,true,true,false,true,false,true,false,true,
+                false,true,false,true,true,false,true,false,true,false,
+                true,false,true,false,true,false,true,true,false,true
+            ];
+
+            // ---------- DOM ----------
+            const questionDisplay = document.getElementById('questionDisplay');
+            const correctBtn = document.getElementById('correctBtn');
+            const wrongBtn = document.getElementById('wrongBtn');
+            const showAnswerBtn = document.getElementById('showAnswerBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const feedbackDisplay = document.getElementById('feedbackDisplay');
+            const correctSpan = document.getElementById('correctCount');
+            const wrongSpan = document.getElementById('wrongCount');
+            const totalSpan = document.getElementById('totalScore');
+
+            // ---------- DOM is ready, load question immediately ----------
+            // This ensures loading doesn't get stuck
+
+            // ---------- Music ----------
+            const bgAudio = document.getElementById('bgAudio');
+            const btnMusic = document.getElementById('btnMusic');
+            const songStatus = document.getElementById('songStatus');
+            let isMusicPlaying = false;
+
+            btnMusic.addEventListener('click', function() {
+                if (isMusicPlaying) {
+                    bgAudio.pause();
+                    isMusicPlaying = false;
+                    btnMusic.innerHTML =  '🎵 သီချင်းဖွင့်';
+                    btnMusic.classList.remove('playing');
+                    songStatus.textContent = '⏸️ ရပ်နေသည်';
+                } else {
+                    bgAudio.play().then(() => {
+                        isMusicPlaying = true;
+                        btnMusic.innerHTML = '⏸️ သီချင်းရပ်';
+                        btnMusic.classList.add('playing');
+                        songStatus.textContent = '🎵 Count On Me ဖွင့်နေသည်';
+                    }).catch((err) => {
+                        console.log('Music error:', err);
+                        songStatus.textContent = '❌ သီချင်းဖွင့်မရပါ (အင်တာနက်စစ်ပါ)';
+                        btnMusic.innerHTML = '🎵 သီချင်းဖွင့်';
+                    });
+                }
+            });
+
+            // ---------- Audio (Sound Effects) ----------
+            let audioCtx = null;
+            function initAudio() {
+                if (!audioCtx) {
+                    try {
+                        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    } catch(e) {}
+                }
+            }
+
+            function playBeep(freq, dur, type='sine', vol=0.3) {
+                try {
+                    initAudio();
+                    if (!audioCtx) return;
+                    const o = audioCtx.createOscillator();
+                    const g = audioCtx.createGain();
+                    o.type = type;
+                    o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                    g.gain.setValueAtTime(vol, audioCtx.currentTime);
+                    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+                    o.connect(g);
+                    g.connect(audioCtx.destination);
+                    o.start();
+                    o.stop(audioCtx.currentTime + dur);
+                } catch(e) {}
+            }
+
+            function playCorrectSound() {
+                playBeep(880, 0.15);
+                setTimeout(() => playBeep(1100, 0.15), 150);
+            }
+
+            function playWrongSound() {
+                playBeep(300, 0.3, 'sawtooth', 0.15);
+                setTimeout(() => playBeep(250, 0.3, 'sawtooth', 0.12), 250);
+            }
+
+            // ---------- State ----------
+            let currentIndex = 0;
+            let correctCount = 0;
+            let wrongCount = 0;
+            let totalScore = 0;
+            let isAnswered = false;
+            let currentCorrectAnswer = true;
+
+            function updateScore() {
+                correctSpan.textContent = correctCount;
+                wrongSpan.textContent = wrongCount;
+                totalSpan.textContent = totalScore;
+            }
+
+            function loadQ() {
+                questionDisplay.textContent = QUESTION_TEXTS[currentIndex];
+                currentCorrectAnswer = ANSWERS[currentIndex];
+                isAnswered = false;
+                feedbackDisplay.innerHTML = '🤔 ဖြေပါ။';
+            }
+
+            function handleAnswer(playerAns) {
+                if (isAnswered) {
+                    feedbackDisplay.innerHTML = '⏳ ဒီမေးခွန်းကို ဖြေပြီးပါပြီ။ ➡️ နောက်တစ်ခုနှိပ်ပါ။';
+                    return;
+                }
+
+                const isCorrect = (playerAns === currentCorrectAnswer);
+                if (isCorrect) {
+                    correctCount++;
+                    feedbackDisplay.innerHTML = '✅ မှန်ပါတယ်! 🎉';
+                    playCorrectSound();
+                } else {
+                    wrongCount++;
+                    feedbackDisplay.innerHTML = '❌ မှားပါတယ်။';
+                    playWrongSound();
+                }
+                totalScore = correctCount + wrongCount;
+                updateScore();
+                isAnswered = true;
+            }
+
+            function showAnswer() {
+                if (currentCorrectAnswer) {
+                    feedbackDisplay.innerHTML = '✅ မေးခွန်းမှာမှန်ကန်ပါသည်';
+                } else {
+                    const correctStatement = getCorrectStatement(currentIndex);
+                    feedbackDisplay.innerHTML = `📖 မှန်ကန်သောအဆို: "${correctStatement}"`;
+                }
+            }
+
+            function getCorrectStatement(index) {
+                const q = QUESTION_TEXTS[index];
+                const correctMap = {
+                    "Venus သည် နေနှင့် အနီးဆုံးဂြိုဟ်ဖြစ်သည်။": "Mercury သည် နေနှင့် အနီးဆုံးဂြိုဟ်ဖြစ်သည်။",
+                    "Honey သည် အမြဲတမ်း ၁၀ နှစ်အတွင်း ပျက်စီးသွားသည်။": "Honey သည် နှစ်ပေါင်းများစွာ သိမ်းထားနိုင်သော အစားအစာဖြစ်သည်။",
+                    "Saturn သည် Solar System တွင် အကြီးဆုံးဂြိုဟ်ဖြစ်သည်။": "Jupiter သည် Solar System တွင် အကြီးဆုံးဂြိုဟ်ဖြစ်သည်။",
+                    "Mars ကို အပြာရောင်ဂြိုဟ်ဟု ခေါ်သည်။": "Mars ကို အနီရောင်ဂြိုဟ်ဟု ခေါ်သည်။",
+                    "Mercury သည် Solar System တွင် အကြီးဆုံးဂြိုဟ်ဖြစ်သည်။": "Jupiter သည် Solar System တွင် အကြီးဆုံးဂြိုဟ်ဖြစ်သည်။",
+                    "Great Wall of China ကို လပေါ်မှ မျက်စိဗလာဖြင့် မြင်နိုင်သည်။": "Great Wall of China ကို လပေါ်မှ မျက်စိဗလာဖြင့် မမြင်နိုင်ပါ။",
+                    "လသည် ကမ္ဘာထက် ပိုကြီးသည်။": "လသည် ကမ္ဘာထက် ပိုသေးသည်။",
+                    "Cheetah သည် ကမ္ဘာပေါ်တွင် အမြန်ဆုံးပျံနိုင်သော ငှက်ဖြစ်သည်။": "Cheetah သည် ကမ္ဘာပေါ်တွင် အမြန်ဆုံးပြေးနိုင်သော တိရစ္ဆာန်ဖြစ်သည်။",
+                    "Penguin များသည် အန္တာတိကတိုက်တွင်သာ နေထိုင်ကြသည်။": "Penguin များသည် အန္တာတိကတိုက်အပြင် အခြားဒေသများတွင်လည်း နေထိုင်ကြသည်။",
+                    "အလင်းသည် အသံထက် နှေးသည်။": "အလင်းသည် အသံထက် ပိုမြန်သည်။",
+                    "လပေါ်တွင် လေထုရှိသောကြောင့် လူများသည် အောက်ဆီဂျင်မပါဘဲ အသက်ရှူနိုင်သည်။": "လပေါ်တွင် လေထုမရှိသောကြောင့် အောက်ဆီဂျင်ပါရန် လိုအပ်သည်။",
+                    "Russia သည် ကမ္ဘာ့လူဦးရေအများဆုံးနိုင်ငံဖြစ်သည်။": "India (သို့) China သည် ကမ္ဘာ့လူဦးရေအများဆုံးနိုင်ငံဖြစ်သည်။",
+                    "Lightning သည် နေ၏မျက်နှာပြင်ထက် မပူပါ။": "Lightning သည် နေ၏မျက်နှာပြင်ထက် ပူသည်။",
+                    "Ozone Layer သည် ကမ္ဘာကို အေးမြစေရန် မိုးရွာစေသော အလွှာဖြစ်သည်။": "Ozone Layer သည် အန္တရာယ်ရှိသော UV ရောင်ခြည်များကို ကာကွယ်ပေးသော အလွှာဖြစ်သည်။",
+                    "Bamboo သည် သစ်ပင်အမျိုးအစားဖြစ်သည်။": "Bamboo သည် မြက်မျိုးနွယ်ဝင်ဖြစ်သည်။",
+                    "Starfish များတွင် ဦးနှောက်ရှိသည်။": "Starfish များတွင် ဦးနှောက်မရှိပါ။",
+                    "Antarctica သည် ကမ္ဘာ့လူဦးရေအများဆုံးတိုက်ဖြစ်သည်။": "Asia သည် ကမ္ဘာ့လူဦးရေအများဆုံးတိုက်ဖြစ်သည်။",
+                    "Koala သည် ဝက်ဝံအမျိုးအစားဖြစ်သည်။": "Koala သည် သားပိုက်ကောင်မျိုးနွယ်ဝင်ဖြစ်သည်။",
+                    "Mercury သည် နေနှင့် အဝေးဆုံးဂြိုဟ်ဖြစ်သည်။": "Mercury သည် နေနှင့် အနီးဆုံးဂြိုဟ်ဖြစ်သည်။",
+                    "Penguin များသည် ကောင်းကင်တွင် ပျံသန်းနိုင်သည်။": "Penguin များသည် ပျံသန်းနိုင်စွမ်းမရှိပါ။",
+                    "Eiffel Tower သည် အီတလီနိုင်ငံတွင် တည်ရှိသည်။": "Eiffel Tower သည် ပြင်သစ်နိုင်ငံတွင် တည်ရှိသည်။",
+                    "World War I သည် 1939 ခုနှစ်တွင် စတင်ခဲ့သည်။": "World War I သည် 1914 ခုနှစ်တွင် စတင်ခဲ့သည်။",
+                    "ဖေဖော်ဝါရီ ၂၉ ရက်သည် နှစ်တိုင်း ရှိသည်။": "ဖေဖော်ဝါရီ ၂၉ ရက်သည် ရက်ထပ်နှစ်များတွင်သာ ရှိသည်။",
+                    "လူ့ခန္ဓာကိုယ်တွင် အရိုး 300 ချောင်းရှိသည်။": "လူ့ခန္ဓာကိုယ်တွင် အရိုး 206 ချောင်းရှိသည်။",
+                    "Penguin များသည် အာဖရိကတိုက်တွင် လုံးဝမတွေ့ရပါ။": "Penguin များသည် အာဖရိကတိုက်တွင်လည်း တွေ့ရသည် (African penguin)",
+                    "Vatican City သည် ကမ္ဘာ့အကြီးဆုံးနိုင်ငံဖြစ်သည်။": "Vatican City သည် ကမ္ဘာ့အသေးဆုံးနိုင်ငံဖြစ်သည်။",
+                    "Saturn တွင် အဝိုင်းများ မရှိပါ။": "Saturn တွင် အဝိုင်းများ ရှိသည်။",
+                    "Blue Whale သည် ကမ္ဘာပေါ်တွင် အကြီးဆုံးငါးဖြစ်သည်။": "Blue Whale သည် ကမ္ဘာပေါ်တွင် အကြီးဆုံးနို့တိုက်သတ္တဝါဖြစ်သည်။",
+                    "သက်တံသည် ညအချိန်တွင်သာ ဖြစ်ပေါ်နိုင်သည်။": "သက်တံသည် နေ့အချိန်တွင် ဖြစ်ပေါ်သည်။",
+                    "Koala သည် ဝါးကိုသာ အဓိကစားသုံးသည်။": "Koala သည် ယူကလစ်ရွက်ကို အဓိကစားသုံးသည်။",
+                    "Great Wall of China ကို လပေါ်မှ မျက်စိဗလာဖြင့် အလွယ်တကူ မြင်နိုင်သည်။": "Great Wall of China ကို လပေါ်မှ မျက်စိဗလာဖြင့် မမြင်နိုင်ပါ။",
+                    "လျှပ်စီးသည် အလင်းထက် ပိုမြန်သည်။": "အလင်းသည် လျှပ်စီးထက် ပိုမြန်သည်။",
+                    "Mars တွင် အရည်ပျော်ရွှေများ စီးဆင်းနေသည်။": "Mars တွင် အရည်ပျော်ရွှေများ မစီးဆင်းပါ။",
+                    "Eiffel Tower သည် ဂျာမနီနိုင်ငံတွင် တည်ရှိသည်။": "Eiffel Tower သည် ပြင်သစ်နိုင်ငံတွင် တည်ရှိသည်။",
+                    "Sloth သည် ကမ္ဘာပေါ်တွင် အမြန်ဆုံးပြေးနိုင်သော နို့တိုက်သတ္တဝါဖြစ်သည်။": "Sloth သည် ကမ္ဘာပေါ်တွင် နှေးကွေးဆုံးတိရစ္ဆာန်များထဲမှ တစ်ခုဖြစ်သည်။",
+                    "ပင့်ကူအားလုံးတွင် ခြေထောက် ၆ ချောင်းရှိသည်။": "ပင့်ကူအားလုံးတွင် ခြေထောက် ၈ ချောင်းရှိသည်။",
+                    "Saturn သည် နေနှင့် အနီးဆုံးဂြိုဟ်ဖြစ်သည်။": "Mercury သည် နေနှင့် အနီးဆုံးဂြိုဟ်ဖြစ်သည်။",
+                    "လူသားသည် 1989 ခုနှစ်တွင် ပထမဆုံး လပေါ်သို့ ဆင်းသက်ခဲ့သည်။": "လူသားသည် 1969 ခုနှစ်တွင် ပထမဆုံး လပေါ်သို့ ဆင်းသက်ခဲ့သည်။",
+                    "Blue Whale သည် ဒိုင်နိုဆောထက် သေးငယ်သည်။": "Blue Whale သည် ဒိုင်နိုဆောထက် ကြီးမားသည်။",
+                    "Mercury သည် Solar System တွင် အပူဆုံးဂြိုဟ်ဖြစ်သည်။": "Venus သည် Solar System တွင် အပူဆုံးဂြိုဟ်ဖြစ်သည်။",
+                    "Penguin များသည် အမြင့်ပေ ၁,၀၀၀ ကျော်အထိ ပျံသန်းနိုင်သည်။": "Penguin များသည် ပျံသန်းနိုင်စွမ်းမရှိပါ။",
+                    "Octopus တွင် အရိုးကျောရိုးရှိသည်။": "Octopus တွင် အရိုးကျောရိုးမရှိပါ။"
+                };
+                
+                if (correctMap[q]) {
+                    return correctMap[q];
+                }
+                return `"${q}" ဆိုတဲ့အဆိုက မှားပါတယ်။`;
+            }
+
+            function nextQ() {
+                if (currentIndex < QUESTION_TEXTS.length - 1) {
+                    currentIndex++;
+                } else {
+                    currentIndex = 0;
+                }
+                loadQ();
+                feedbackDisplay.innerHTML = `📌 မေးခွန်း ${currentIndex+1}/${QUESTION_TEXTS.length}`;
+            }
+
+            function resetGame() {
+                currentIndex = 0;
+                correctCount = 0;
+                wrongCount = 0;
+                totalScore = 0;
+                isAnswered = false;
+                updateScore();
+                loadQ();
+                feedbackDisplay.innerHTML = '🔄 ပြန်စပါပြီ။ ကစားလိုက်ပါ။';
+            }
+
+            // ---------- Events ----------
+            correctBtn.onclick = function() {
+                initAudio();
+                handleAnswer(true);
+            };
+
+            wrongBtn.onclick = function() {
+                initAudio();
+                handleAnswer(false);
+            };
+
+            showAnswerBtn.onclick = function() {
+                initAudio();
+                showAnswer();
+            };
+
+            nextBtn.onclick = function() {
+                initAudio();
+                nextQ();
+            };
+
+            resetBtn.onclick = function() {
+                initAudio();
+                resetGame();
+            };
+
+            // ---------- Start ----------
+            // Load first question immediately
+            loadQ();
+            feedbackDisplay.innerHTML = '👋 ခလုတ်နှိပ်ပါ။';
+
+        })();
+    </script>
+</body>
+</html>
